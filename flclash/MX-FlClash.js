@@ -1,4 +1,4 @@
-// MX FlClash V2.1.0 | 2026-12-08
+// MX FlClash V2.2.0 | 2026-12-08
 // 通用分流：MetaCubeX/meta-rules-dat + blackmatrix7/ios_rule_script（远程引用）
 // 全覆盖模式：订阅仅提供节点与节点提供器；代理组、流量分流规则由 MX 统一生成。
 // 保留 DNS；只保留 DNS 仍引用的旧 rule-providers。
@@ -7,6 +7,11 @@ function main(config) {
   // ===== 个人规则：在这里添加，只写域名，不带协议、端口或路径 =====
   // exact 为精确域名，suffix 为域名及全部子域名。先列出的规则优先。
   var personal = [
+    // Hanime1 及曾使用的镜像域名：优先匹配自定义直连。
+    {type:"suffix", value:"hanime1.com", policy:"custom"},
+    {type:"suffix", value:"hanime1.me", policy:"custom"},
+    {type:"suffix", value:"hanimeone.me", policy:"custom"},
+    {type:"suffix", value:"hanime2.sbs", policy:"custom"},
     // {type:"suffix", value:"example.com", policy:"custom"},
     // {type:"exact", value:"api.example.net", policy:"pick"},
   ];
@@ -22,21 +27,53 @@ function main(config) {
   nodes = nodes.filter(function(n,i,a){return a.indexOf(n)===i;});
   if (!nodes.length && !providers.length) return config;
   var labels = {pick:"🚀 节点选择",auto:"⚡ 自动测速",ai:"🤖 人工智能",github:"🐙 GitHub",google:"🔍 Google 服务",youtube:"📺 YouTube",media:"🎬 国外流媒体",telegram:"📲 Telegram",social:"🌐 国外社交",microsoft:"🪟 Microsoft",apple:"🍎 Apple 服务",game:"🎮 游戏平台",china:"🇨🇳 国内网站",custom:"🏠 自定义直连",final:"🐟 漏网之鱼"};
+  // 地区节点按名称自动筛选。短英文代码要求左右不是英文字母，防止误匹配。
+  // 家宽仅依据节点名称标识，不代表真实出口 IP 已经过验证。
+  var regions=[
+    {key:"hk",label:"🇭🇰 香港节点",pattern:"香港|Hong[ _-]*Kong|🇭🇰|(^|[^a-z])HK([^a-z]|$)"},
+    {key:"tw",label:"🇹🇼 台湾节点",pattern:"台湾|臺灣|台灣|台北|臺北|Taiwan|Taipei|🇹🇼|(^|[^a-z])TW([^a-z]|$)"},
+    {key:"jp",label:"🇯🇵 日本节点",pattern:"日本|东京|東京|大阪|Japan|Tokyo|Osaka|🇯🇵|(^|[^a-z])JP([^a-z]|$)"},
+    {key:"sg",label:"🇸🇬 新加坡节点",pattern:"新加坡|狮城|獅城|Singapore|🇸🇬|(^|[^a-z])SG([^a-z]|$)"},
+    {key:"us",label:"🇺🇸 美国节点",pattern:"美国|美國|洛杉矶|洛杉磯|纽约|紐約|西雅图|西雅圖|硅谷|United[ _-]*States|America|Los[ _-]*Angeles|New[ _-]*York|Seattle|🇺🇸|(^|[^a-z])(US|USA)([^a-z]|$)"},
+    {key:"kr",label:"🇰🇷 韩国节点",pattern:"韩国|韓國|首尔|首爾|Korea|Seoul|🇰🇷|(^|[^a-z])KR([^a-z]|$)"},
+    {key:"uk",label:"🇬🇧 英国节点",pattern:"英国|英國|伦敦|倫敦|United[ _-]*Kingdom|London|Britain|🇬🇧|(^|[^a-z])(UK|GB)([^a-z]|$)"},
+    {key:"de",label:"🇩🇪 德国节点",pattern:"德国|德國|法兰克福|法蘭克福|Germany|Frankfurt|🇩🇪|(^|[^a-z])DE([^a-z]|$)"},
+    {key:"residential",label:"🏡 家宽节点",pattern:"家宽|家寬|家庭宽带|家庭寬頻|住宅|家用宽带|原生家宽|Residential|Home[ _-]*(Broadband|ISP)|(^|[^a-z])ISP([^a-z]|$)"}
+  ];
+  var activeRegions=regions.filter(function(r){
+    r.nodes=nodes.filter(function(n){return new RegExp(r.pattern,"i").test(n);});
+    return r.nodes.length>0 || providers.length>0;
+  });
+  activeRegions.forEach(function(r){labels[r.key]=r.label;});
   var g = {}, existing = oldGroups.map(function(x){return x && x.name;}).filter(Boolean);
   Object.keys(labels).forEach(function(k){
-    var name="MX · "+labels[k];
+    var name=labels[k];
     while(nodes.indexOf(name)>=0) name+=" +";
     g[k]=name;
   });
   var auto={name:g.auto,type:"url-test",url:"https://www.gstatic.com/generate_204",interval:300,tolerance:50,lazy:true};
   if(nodes.length) auto.proxies=nodes.slice();
   if(providers.length) auto.use=providers.slice();
-  var pick={name:g.pick,type:"select",proxies:[g.auto].concat(nodes).concat(["DIRECT"])};
+  var regionNames=activeRegions.map(function(r){return g[r.key];});
+  var pick={name:g.pick,type:"select",proxies:[g.auto].concat(regionNames,nodes,["DIRECT"])};
   if(providers.length) pick.use=providers.slice();
   var groups=[pick,auto];
+  activeRegions.forEach(function(r){
+    // 每个地区仅一个自动测速组；家宽为手动选择，避免自动切换出口。
+    var group={name:g[r.key],type:r.key==="residential"?"select":"url-test","empty-fallback":"REJECT"};
+    if(r.key!=="residential"){
+      group.url=auto.url; group.interval=auto.interval; group.tolerance=auto.tolerance; group.lazy=true;
+    }
+    if(r.nodes.length) group.proxies=r.nodes.slice();
+    if(providers.length){
+      group.use=providers.slice();
+      group.filter="(?i)"+r.pattern;
+    }
+    groups.push(group);
+  });
   ["ai","github","google","youtube","media","telegram","social","microsoft","apple","game","china","custom","final"].forEach(function(k){
     var direct=["microsoft","apple","china","custom"].indexOf(k)>=0;
-    var group={name:g[k],type:"select",proxies:(direct?["DIRECT",g.pick,g.auto]:[g.pick,g.auto,"DIRECT"]).concat(nodes)};
+    var group={name:g[k],type:"select",proxies:(direct?["DIRECT",g.pick,g.auto]:[g.pick,g.auto]).concat(regionNames,nodes,direct?[]:["DIRECT"])};
     if(providers.length) group.use=providers.slice();
     groups.push(group);
   });
