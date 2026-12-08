@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'"><title>FlClash 多机场聚合配置生成器</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f5f9;--panel:#fff;--text:#14243a;--muted:#5d6d80;--line:#dce4ee;--accent:#1766d5;--soft:#edf4ff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,"Microsoft YaHei",sans-serif}main{max-width:850px;margin:auto;padding:28px 16px 64px}h1{font-size:clamp(23px,5vw,32px);line-height:1.25;margin:9px 0 8px}h2{font-size:17px;margin:0 0 12px}p{margin:8px 0}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--accent)}.muted,small{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}.head,.actions,.fields{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.head{justify-content:space-between}.fields>label{flex:1 1 220px}label{display:block;font-size:13px;font-weight:600}input:not([type=checkbox]),select,textarea{display:block;width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);padding:10px 12px;border-radius:9px;outline-offset:2px}input[type=checkbox]{accent-color:var(--accent)}button{font:inherit;font-weight:600;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}button.primary{background:var(--accent);color:white;border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}.airport{padding:13px 0;border-top:1px solid var(--line)}.airport:first-child{border-top:0}.airport .head{margin-bottom:8px}.urlrow{display:flex;gap:8px;align-items:end}.urlrow label{flex:1;min-width:0}.danger{color:#b44444}.note{background:var(--soft);padding:12px;border-radius:10px;font-size:13px;margin:12px 0}.options{display:grid;gap:10px;margin:12px 0}textarea{min-height:220px;font:12px/1.6 ui-monospace,monospace;resize:vertical}a{color:var(--accent);overflow-wrap:anywhere}#status{min-height:25px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}.count{font-size:12px;color:var(--muted)}footer{margin-top:20px;font-size:12px;color:var(--muted)}@media(prefers-color-scheme:dark){:root{--bg:#101722;--panel:#192331;--text:#e5edf8;--muted:#aab8c9;--line:#344255;--accent:#568ff0;--soft:#22354e}}@media(max-width:520px){.panel{padding:14px}.actions button{flex:1}.fields{display:block}.fields label{margin:8px 0}}
+</style></head><body><main>
+<div class="eyebrow">FLCLASH / MIHOMO · V1.0.0</div><h1>多机场聚合配置生成器</h1><p class="muted">一次配置，多个机场独立更新。统一节点池、地区测速与家宽分组。</p>
+<div class="note">隐私保护：纯本地生成，无服务器、无外部脚本、无网络请求。订阅链接默认遮盖，不写入浏览器存储。生成的 YAML 含真实订阅链接，请勿分享或上传公开仓库。</div>
+<section class="panel"><div class="head"><h2>01 / 机场订阅</h2><span id="count" class="count"></span></div><div id="airports"></div><div class="actions"><button id="add" type="button">＋ 添加机场</button><button id="clear" type="button">清空全部</button></div></section>
+<section class="panel"><h2>02 / 配置选项</h2><div class="fields"><label>配置模式<select id="mode"><option value="full">完整分流（内置 V2.2.0）</option><option value="base">基础聚合（搭配远程脚本）</option></select></label><label>节点更新间隔<select id="interval"><option value="3600">1 小时</option><option value="21600">6 小时</option><option value="43200">12 小时</option><option value="86400">24 小时</option></select></label></div><div class="options"><label><input type="checkbox" id="prefix" checked> 添加机场来源前缀（推荐，避免重名）</label><label><input type="checkbox" id="ua" checked> 使用 Mihomo User-Agent 请求订阅</label></div><small>机场订阅默认直连下载。请使用 Clash/Mihomo 兼容订阅。仅支持节点提供器可识别的订阅格式；生成器不联网检测可用性。</small></section>
+<section class="panel"><h2>03 / 生成配置</h2><div class="actions"><button id="generate" class="primary" type="button">生成 YAML</button><button id="download" type="button" disabled>下载 YAML</button><button id="copy" type="button" disabled>复制 YAML</button></div><p id="status" role="status" aria-live="polite"></p><label>配置预览（含敏感链接）<textarea id="output" readonly spellcheck="false" placeholder="生成后显示配置，可直接下载导入 FlClash"></textarea></label></section>
+<section class="panel"><h2>04 / 导入 FlClash</h2><p>① 下载 YAML → FlClash 配置页面导入本地文件 → 选中聚合配置。</p><p>② 完整分流模式无需另加脚本即可使用；基础模式需应用下方远程分流脚本。完整模式也可用新版本远程脚本覆盖更新分流。</p><p>③ 首次加载后检查各机场的节点提供器是否更新成功，再选择地区或家宽节点。</p><p><a rel="noreferrer" target="_blank" href="https://raw.githubusercontent.com/huoguotiankong/mx-repo/main/flclash/MX-FlClash.js">远程分流脚本 · MX-FlClash.js</a></p><small>地区与家宽识别取决于节点名称，动态提供器可能出现空地区分组。配置内的公共规则集由 Mihomo 下载；订阅地址变更后请重新生成 YAML。</small></section><footer>本地工具 · 不收集订阅 · <a rel="noreferrer" href="https://github.com/huoguotiankong/mx-repo/tree/main/flclash">GitHub 源码</a></footer></main>
+<script>
+function buildBase(items,settings){
+  if(!Array.isArray(items)||!items.length)throw Error("至少添加一个机场");
+  const seen=new Set(), providers={}, keys=[];
+  for(const [i,a] of items.entries()){
+    const name=String(a.name||"").trim(), url=String(a.url||"").trim();
+    if(!name||name.length>80||/[\u0000-\u001f\u007f]/.test(name))throw Error("第 "+(i+1)+" 个机场名称无效");
+    if(!/^https?:\/\/[^/\s?#]+(?:[/?#][^\s]*)?$/i.test(url)||/[\u0000-\u0020\u007f]/.test(url))throw Error("第 "+(i+1)+" 个机场请填写有效的 HTTP(S) 订阅链接");
+    if(seen.has(url))throw Error("第 "+(i+1)+" 个机场的订阅链接重复");
+    seen.add(url);
+    const id="airport-"+(i+1); keys.push(id);
+    const p={type:"http",url,path:"./proxy_providers/"+id+".yaml",interval:settings.interval,proxy:"DIRECT","health-check":{enable:true,url:"https://www.gstatic.com/generate_204",interval:600,lazy:true,timeout:5000}};
+    if(settings.prefix)p.override={"additional-prefix":"["+name+" "+(i+1)+"] "};
+    if(settings.ua)p.header={"User-Agent":["mihomo/1.19.0"]};
+    providers[id]=p;
+  }
+  return {mode:"rule","proxy-providers":providers,"proxy-groups":[{name:"🚀 节点选择",type:"select",use:keys}],"rules":["MATCH,🚀 节点选择"]};
+}
+function yaml(obj,depth=0){
+  const pad="  ".repeat(depth), q=v=>typeof v==="string"?JSON.stringify(v):String(v);
+  if(Array.isArray(obj))return obj.length?obj.map(v=>pad+"- "+q(v)).join("\n"):pad+"[]";
+  return Object.entries(obj).map(([k,v])=>{
+    const key=JSON.stringify(k);
+    if(v!==null&&typeof v==="object")return Object.keys(v).length?pad+key+":\n"+yaml(v,depth+1):pad+key+": "+(Array.isArray(v)?"[]":"{}");
+    return pad+key+": "+q(v);
+  }).join("\n");
+}
+// MX FlClash V2.2.0 | 2026-12-08
+// 通用分流：MetaCubeX/meta-rules-dat + blackmatrix7/ios_rule_script（远程引用）
+// 全覆盖模式：订阅仅提供节点与节点提供器；代理组、流量分流规则由 MX 统一生成。
+// 保留 DNS；只保留 DNS 仍引用的旧 rule-providers。
+// 公开仓库请勿填入私人域名、订阅 URL 或节点凭据。
+function main(config) {
+  // ===== 个人规则：在这里添加，只写域名，不带协议、端口或路径 =====
+  // exact 为精确域名，suffix 为域名及全部子域名。先列出的规则优先。
+  var personal = [
+    // Hanime1 及曾使用的镜像域名：优先匹配自定义直连。
+    {type:"suffix", value:"hanime1.com", policy:"custom"},
+    {type:"suffix", value:"hanime1.me", policy:"custom"},
+    {type:"suffix", value:"hanimeone.me", policy:"custom"},
+    {type:"suffix", value:"hanime2.sbs", policy:"custom"},
+    // {type:"suffix", value:"example.com", policy:"custom"},
+    // {type:"exact", value:"api.example.net", policy:"pick"},
+  ];
+  // policy: custom=自定义直连，pick=节点选择，也可用 ai/github/google/youtube/media/telegram/social/microsoft/apple/game/china/final。
+  // 规则下载默认走节点选择，避免 GitHub Raw 无法直连时更新失败。
+  var settings = {downloadThroughProxy:true, updateInterval:86400};
+  if (!config || typeof config !== "object" || Array.isArray(config)) return config;
+  var oldGroups = Array.isArray(config["proxy-groups"]) ? config["proxy-groups"] : [];
+  var providers = config["proxy-providers"] && typeof config["proxy-providers"] === "object" ? Object.keys(config["proxy-providers"]) : [];
+  var nodes = Array.isArray(config.proxies) ? config.proxies.filter(function(p) {
+    return p && typeof p.name === "string" && p.name && !/^(DIRECT|REJECT|REJECT-DROP|PASS|COMPATIBLE|GLOBAL)$/i.test(p.name) && !/^(direct|reject|pass)$/i.test(p.type || "");
+  }).map(function(p){return p.name;}) : [];
+  nodes = nodes.filter(function(n,i,a){return a.indexOf(n)===i;});
+  if (!nodes.length && !providers.length) return config;
+  var labels = {pick:"🚀 节点选择",auto:"⚡ 自动测速",ai:"🤖 人工智能",github:"🐙 GitHub",google:"🔍 Google 服务",youtube:"📺 YouTube",media:"🎬 国外流媒体",telegram:"📲 Telegram",social:"🌐 国外社交",microsoft:"🪟 Microsoft",apple:"🍎 Apple 服务",game:"🎮 游戏平台",china:"🇨🇳 国内网站",custom:"🏠 自定义直连",final:"🐟 漏网之鱼"};
+  // 地区节点按名称自动筛选。短英文代码要求左右不是英文字母，防止误匹配。
+  // 家宽仅依据节点名称标识，不代表真实出口 IP 已经过验证。
+  var regions=[
+    {key:"hk",label:"🇭🇰 香港节点",pattern:"香港|Hong[ _-]*Kong|🇭🇰|(^|[^a-z])HK([^a-z]|$)"},
+    {key:"tw",label:"🇹🇼 台湾节点",pattern:"台湾|臺灣|台灣|台北|臺北|Taiwan|Taipei|🇹🇼|(^|[^a-z])TW([^a-z]|$)"},
+    {key:"jp",label:"🇯🇵 日本节点",pattern:"日本|东京|東京|大阪|Japan|Tokyo|Osaka|🇯🇵|(^|[^a-z])JP([^a-z]|$)"},
+    {key:"sg",label:"🇸🇬 新加坡节点",pattern:"新加坡|狮城|獅城|Singapore|🇸🇬|(^|[^a-z])SG([^a-z]|$)"},
+    {key:"us",label:"🇺🇸 美国节点",pattern:"美国|美國|洛杉矶|洛杉磯|纽约|紐約|西雅图|西雅圖|硅谷|United[ _-]*States|America|Los[ _-]*Angeles|New[ _-]*York|Seattle|🇺🇸|(^|[^a-z])(US|USA)([^a-z]|$)"},
+    {key:"kr",label:"🇰🇷 韩国节点",pattern:"韩国|韓國|首尔|首爾|Korea|Seoul|🇰🇷|(^|[^a-z])KR([^a-z]|$)"},
+    {key:"uk",label:"🇬🇧 英国节点",pattern:"英国|英國|伦敦|倫敦|United[ _-]*Kingdom|London|Britain|🇬🇧|(^|[^a-z])(UK|GB)([^a-z]|$)"},
+    {key:"de",label:"🇩🇪 德国节点",pattern:"德国|德國|法兰克福|法蘭克福|Germany|Frankfurt|🇩🇪|(^|[^a-z])DE([^a-z]|$)"},
+    {key:"residential",label:"🏡 家宽节点",pattern:"家宽|家寬|家庭宽带|家庭寬頻|住宅|家用宽带|原生家宽|Residential|Home[ _-]*(Broadband|ISP)|(^|[^a-z])ISP([^a-z]|$)"}
+  ];
+  var activeRegions=regions.filter(function(r){
+    r.nodes=nodes.filter(function(n){return new RegExp(r.pattern,"i").test(n);});
+    return r.nodes.length>0 || providers.length>0;
+  });
+  activeRegions.forEach(function(r){labels[r.key]=r.label;});
+  var g = {}, existing = oldGroups.map(function(x){return x && x.name;}).filter(Boolean);
+  Object.keys(labels).forEach(function(k){
+    var name=labels[k];
+    while(nodes.indexOf(name)>=0) name+=" +";
+    g[k]=name;
+  });
+  var auto={name:g.auto,type:"url-test",url:"https://www.gstatic.com/generate_204",interval:300,tolerance:50,lazy:true};
+  if(nodes.length) auto.proxies=nodes.slice();
+  if(providers.length) auto.use=providers.slice();
+  var regionNames=activeRegions.map(function(r){return g[r.key];});
+  var pick={name:g.pick,type:"select",proxies:[g.auto].concat(regionNames,nodes,["DIRECT"])};
+  if(providers.length) pick.use=providers.slice();
+  var groups=[pick,auto];
+  activeRegions.forEach(function(r){
+    // 每个地区仅一个自动测速组；家宽为手动选择，避免自动切换出口。
+    var group={name:g[r.key],type:r.key==="residential"?"select":"url-test","empty-fallback":"REJECT"};
+    if(r.key!=="residential"){
+      group.url=auto.url; group.interval=auto.interval; group.tolerance=auto.tolerance; group.lazy=true;
+    }
+    if(r.nodes.length) group.proxies=r.nodes.slice();
+    if(providers.length){
+      group.use=providers.slice();
+      group.filter="(?i)"+r.pattern;
+    }
+    groups.push(group);
+  });
+  ["ai","github","google","youtube","media","telegram","social","microsoft","apple","game","china","custom","final"].forEach(function(k){
+    var direct=["microsoft","apple","china","custom"].indexOf(k)>=0;
+    var group={name:g[k],type:"select",proxies:(direct?["DIRECT",g.pick,g.auto]:[g.pick,g.auto]).concat(regionNames,nodes,direct?[]:["DIRECT"])};
+    if(providers.length) group.use=providers.slice();
+    groups.push(group);
+  });
+  // 移除原组前，处理配置中的旧组引用。
+  function isOldGroup(name){return existing.indexOf(name)>=0 && nodes.indexOf(name)<0;}
+  function resolveOld(name,seen){
+    if(nodes.indexOf(name)>=0 || name==="DIRECT") return name;
+    if(seen.indexOf(name)>=0) return null;
+    var group=oldGroups.filter(function(x){return x && x.name===name;})[0];
+    if(!group || (group.use && group.use.length) || !Array.isArray(group.proxies)) return null;
+    var targets=group.proxies.map(function(n){return resolveOld(n,seen.concat([name]));});
+    if(!targets.length || targets.some(function(n){return !n || n!==targets[0];})) return null;
+    return targets[0];
+  }
+  function fixDialer(p){
+    if(p && isOldGroup(p["dialer-proxy"])){
+      var target=resolveOld(p["dialer-proxy"],[]);
+      if(!target || target===p.name) throw new Error("MX: 链式代理依赖无法唯一解析的原策略组: "+p["dialer-proxy"]);
+      p["dialer-proxy"]=target;
+    }
+  }
+  if(Array.isArray(config.proxies)) config.proxies.forEach(fixDialer);
+  providers.forEach(function(k){
+    var p=config["proxy-providers"][k];
+    if(!p) return;
+    fixDialer(p.override);
+    // 避免 provider 下载依赖包含自身的策略组。
+    if(isOldGroup(p.proxy)) p.proxy=resolveOld(p.proxy,[]) || "DIRECT";
+  });
+  // DNS 中的 #策略组 / #proxy=策略组 替换为 MX 节点选择。
+  function rewriteDNS(value){
+    if(typeof value==="string"){
+      var pos=value.indexOf("#");
+      if(pos<0) return value;
+      var parts=value.slice(pos+1).split("&");
+      if(isOldGroup(parts[0])) parts[0]=g.pick;
+      parts=parts.map(function(p){return p.indexOf("proxy=")===0 && isOldGroup(p.slice(6))?"proxy="+g.pick:p;});
+      return value.slice(0,pos+1)+parts.join("&");
+    }
+    if(Array.isArray(value)) return value.map(rewriteDNS);
+    if(value && typeof value==="object") Object.keys(value).forEach(function(k){value[k]=rewriteDNS(value[k]);});
+    return value;
+  }
+  if(config.dns) rewriteDNS(config.dns);
+  var rp = {};
+  var oldRP = config["rule-providers"] || {};
+  var dnsRefs=Object.create(null);
+  function collectDNS(value){
+    if(typeof value==="string" && value.indexOf("rule-set:")===0)
+      value.slice(9).split(",").forEach(function(k){dnsRefs[k.trim()]=true;});
+    else if(Array.isArray(value)) value.forEach(collectDNS);
+    else if(value && typeof value==="object") Object.keys(value).forEach(function(k){collectDNS(k);collectDNS(value[k]);});
+  }
+  collectDNS(config.dns);
+  Object.keys(oldRP).forEach(function(k){
+    if(dnsRefs[k]){
+      rp[k]=oldRP[k];
+      if(rp[k] && isOldGroup(rp[k].proxy)) rp[k].proxy=g.pick;
+    }
+  });
+  var usedPaths=Object.keys(rp).map(function(k){return rp[k] && rp[k].path;});
+  var rules=[];
+  var base="https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/";
+  function add(id,url,behavior,format,target,noResolve){
+    var key="mx-"+id;
+    while(Object.prototype.hasOwnProperty.call(rp,key) || usedPaths.indexOf("./ruleset/"+key+"."+format)>=0) key+="-mx";
+    var path="./ruleset/"+key+"."+format;
+    usedPaths.push(path);
+    rp[key]={type:"http",behavior:behavior,format:format,url:url,path:path,interval:settings.updateInterval,proxy:settings.downloadThroughProxy?g.pick:"DIRECT"};
+    rules.push("RULE-SET,"+key+","+target+(noResolve?",no-resolve":""));
+  }
+  function site(name,target){add("site-"+name,base+"geosite/"+name+".mrs","domain","mrs",target,false);}
+  function ip(name,target,noResolve){add("ip-"+name,base+"geoip/"+name+".mrs","ipcidr","mrs",target,noResolve);}
+  function suffixes(target,items){items.forEach(function(d){rules.push("DOMAIN-SUFFIX,"+d+","+target);});}
+  // 1. 个人规则优先。
+  personal.forEach(function(r){
+    if(r && Object.prototype.hasOwnProperty.call(g,r.policy) && /^(exact|suffix)$/.test(r.type) && typeof r.value==="string" && /^[a-z0-9.-]+$/i.test(r.value)){
+      rules.push((r.type==="exact"?"DOMAIN":"DOMAIN-SUFFIX")+","+r.value.toLowerCase()+","+g[r.policy]);
+    }
+  });
+  // 2. 局域网：内置基础规则 + MetaCubeX。
+  suffixes("DIRECT",["localhost","local","lan","home.arpa"]);
+  ["0.0.0.0/8","10.0.0.0/8","100.64.0.0/10","127.0.0.0/8","169.254.0.0/16","172.16.0.0/12","192.168.0.0/16","224.0.0.0/4","255.255.255.255/32"].forEach(function(c){rules.push("IP-CIDR,"+c+",DIRECT,no-resolve");});
+  ["::1/128","fc00::/7","fe80::/10","ff00::/8"].forEach(function(c){rules.push("IP-CIDR6,"+c+",DIRECT,no-resolve");});
+  site("private","DIRECT");
+  ip("private","DIRECT",true);
+  // 3. 具体服务先于宽泛规则；少量常用域名作为首次下载失败时的基础兜底。
+  site("category-ai-!cn",g.ai);
+  suffixes(g.ai,["chatgpt.com","openai.com","oaistatic.com","oaiusercontent.com","claude.ai","anthropic.com","gemini.google.com","aistudio.google.com","ai.google.dev","generativelanguage.googleapis.com","githubcopilot.com","copilot.microsoft.com","x.ai","grok.com","perplexity.ai","cursor.com"]);
+  site("github",g.github);
+  suffixes(g.github,["github.com","githubusercontent.com","githubassets.com","github.io","ghcr.io"]);
+  site("youtube",g.youtube);
+  suffixes(g.youtube,["youtube.com","youtu.be","googlevideo.com","ytimg.com"]);
+  site("telegram",g.telegram);
+  suffixes(g.telegram,["telegram.org","t.me","telegra.ph"]);
+  ["twitter","facebook","instagram","discord","reddit"].forEach(function(n){site(n,g.social);});
+  ["netflix","disney","spotify","tiktok"].forEach(function(n){site(n,g.media);});
+  site("bilibili",g.china);
+  site("category-games@cn",g.china);
+  site("steam@cn",g.china);
+  site("category-games",g.game);
+  site("google",g.google);
+  suffixes(g.google,["google.com","googleapis.com","gstatic.com","gmail.com"]);
+  site("microsoft",g.microsoft);
+  site("apple",g.apple);
+  // blackmatrix7 全球媒体域名补充：避免将其混合 IP/进程规则误作域名规则。
+  add("bm-globalmedia","https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/GlobalMedia/GlobalMedia_Domain.yaml","domain","yaml",g.media,false);
+  // 4. 国内域名、国外域名与目的 IP。
+  site("cn",g.china);
+  suffixes(g.china,["cn","qq.com","baidu.com","bilibili.com","taobao.com","jd.com","douyin.com","deepseek.com","aliyun.com","weibo.com"]);
+  site("geolocation-!cn",g.final);
+  ip("telegram",g.telegram,false);
+  ip("google",g.google,false);
+  ip("netflix",g.media,false);
+  ip("twitter",g.social,false);
+  ip("facebook",g.social,false);
+  ip("cn",g.china,false);
+  // 5. 未匹配流量，默认代理；用户可在漏网之鱼切换。
+  rules.push("MATCH,"+g.final);
+  config["proxy-groups"]=groups;
+  config["rule-providers"]=rp;
+  config.rules=rules.filter(function(r,i,a){return a.indexOf(r)===i;});
+  config.mode="rule";
+  return config;
+}
+
+const $=id=>document.getElementById(id);let serial=0, current="";
+function invalidate(){current="";$("output").value="";$("download").disabled=true;$("copy").disabled=true;$("status").textContent="";}
+function count(){ $("count").textContent=$("airports").children.length+" 个机场"; }
+function addAirport(){
+ const n=++serial, el=document.createElement("div");el.className="airport";
+ el.innerHTML='<div class="head"><strong>机场 '+n+'</strong><button class="remove danger" type="button">删除</button></div><div class="fields"><label>机场名称<input class="name" maxlength="80" autocomplete="off"></label></div><div class="urlrow"><label>订阅链接<input class="url" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…"></label><button type="button" class="show">显示</button></div>';
+ el.querySelector(".name").value="机场 "+n;
+ el.querySelector(".remove").onclick=()=>{el.remove();if(!$("airports").children.length)addAirport();invalidate();count()};
+ el.querySelector(".show").onclick=()=>{const u=el.querySelector(".url");u.type=u.type==="password"?"text":"password";el.querySelector(".show").textContent=u.type==="password"?"显示":"隐藏"};
+ el.addEventListener("input",invalidate);$("airports").append(el);count();invalidate();
+}
+$("add").onclick=addAirport;$("clear").onclick=()=>{if(!confirm("清空所有机场链接及生成内容？"))return;$("airports").replaceChildren();serial=0;addAirport();addAirport()};
+["mode","interval","prefix","ua"].forEach(id=>$(id).addEventListener("change",invalidate));
+$("generate").onclick=()=>{invalidate();try{
+ const items=Array.from($("airports").children).map(e=>({name:e.querySelector(".name").value,url:e.querySelector(".url").value}));
+ const settings={interval:Number($("interval").value),prefix:$("prefix").checked,ua:$("ua").checked};
+ const base=buildBase(items,settings);const result=$("mode").value==="full"?main(base):base;
+ current="# FlClash 多机场聚合配置 · 私密文件，请勿公开分享\n"+yaml(result)+"\n";
+ $("output").value=current;$("download").disabled=false;$("copy").disabled=false;$("status").textContent="已生成 "+items.length+" 个机场、"+result["proxy-groups"].length+" 个策略组。";
+ }catch(e){$("status").textContent=e.message;}};
+$("download").onclick=()=>{if(!current)return;const u=URL.createObjectURL(new Blob([current],{type:"application/yaml;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download="FlClash-多机场聚合.yaml";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);};
+$("copy").onclick=async()=>{if(!current)return;try{await navigator.clipboard.writeText(current);$("status").textContent="已复制配置，请注意剪贴板隐私。"}catch(e){$("output").focus();$("output").select();$("status").textContent="浏览器限制自动复制，请手动复制已选中的配置。"}};
+addAirport();addAirport();
+</script></body></html>
