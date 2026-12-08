@@ -1,6 +1,7 @@
-// MX FlClash V2.0.0 | 2026-12-08
+// MX FlClash V2.1.0 | 2026-12-08
 // 通用分流：MetaCubeX/meta-rules-dat + blackmatrix7/ios_rule_script（远程引用）
-// 个人规则优先，保留订阅节点、原代理组、原 rule-providers 与 DNS，替换原 rules。
+// 全覆盖模式：订阅仅提供节点与节点提供器；代理组、流量分流规则由 MX 统一生成。
+// 保留 DNS；只保留 DNS 仍引用的旧 rule-providers。
 // 公开仓库请勿填入私人域名、订阅 URL 或节点凭据。
 function main(config) {
   // ===== 个人规则：在这里添加，只写域名，不带协议、端口或路径 =====
@@ -21,10 +22,10 @@ function main(config) {
   nodes = nodes.filter(function(n,i,a){return a.indexOf(n)===i;});
   if (!nodes.length && !providers.length) return config;
   var labels = {pick:"🚀 节点选择",auto:"⚡ 自动测速",ai:"🤖 人工智能",github:"🐙 GitHub",google:"🔍 Google 服务",youtube:"📺 YouTube",media:"🎬 国外流媒体",telegram:"📲 Telegram",social:"🌐 国外社交",microsoft:"🪟 Microsoft",apple:"🍎 Apple 服务",game:"🎮 游戏平台",china:"🇨🇳 国内网站",custom:"🏠 自定义直连",final:"🐟 漏网之鱼"};
-  var g = {}, existing = oldGroups.map(function(x){return x && x.name;});
+  var g = {}, existing = oldGroups.map(function(x){return x && x.name;}).filter(Boolean);
   Object.keys(labels).forEach(function(k){
     var name="MX · "+labels[k];
-    while(nodes.indexOf(name)>=0 || existing.indexOf(name)>=0) name+=" +";
+    while(nodes.indexOf(name)>=0) name+=" +";
     g[k]=name;
   });
   var auto={name:g.auto,type:"url-test",url:"https://www.gstatic.com/generate_204",interval:300,tolerance:50,lazy:true};
@@ -39,10 +40,63 @@ function main(config) {
     if(providers.length) group.use=providers.slice();
     groups.push(group);
   });
-  // 先保留订阅 rule-providers：DNS 和其他配置可能仍引用它们。
+  // 移除原组前，处理配置中的旧组引用。
+  function isOldGroup(name){return existing.indexOf(name)>=0 && nodes.indexOf(name)<0;}
+  function resolveOld(name,seen){
+    if(nodes.indexOf(name)>=0 || name==="DIRECT") return name;
+    if(seen.indexOf(name)>=0) return null;
+    var group=oldGroups.filter(function(x){return x && x.name===name;})[0];
+    if(!group || (group.use && group.use.length) || !Array.isArray(group.proxies)) return null;
+    var targets=group.proxies.map(function(n){return resolveOld(n,seen.concat([name]));});
+    if(!targets.length || targets.some(function(n){return !n || n!==targets[0];})) return null;
+    return targets[0];
+  }
+  function fixDialer(p){
+    if(p && isOldGroup(p["dialer-proxy"])){
+      var target=resolveOld(p["dialer-proxy"],[]);
+      if(!target || target===p.name) throw new Error("MX: 链式代理依赖无法唯一解析的原策略组: "+p["dialer-proxy"]);
+      p["dialer-proxy"]=target;
+    }
+  }
+  if(Array.isArray(config.proxies)) config.proxies.forEach(fixDialer);
+  providers.forEach(function(k){
+    var p=config["proxy-providers"][k];
+    if(!p) return;
+    fixDialer(p.override);
+    // 避免 provider 下载依赖包含自身的策略组。
+    if(isOldGroup(p.proxy)) p.proxy=resolveOld(p.proxy,[]) || "DIRECT";
+  });
+  // DNS 中的 #策略组 / #proxy=策略组 替换为 MX 节点选择。
+  function rewriteDNS(value){
+    if(typeof value==="string"){
+      var pos=value.indexOf("#");
+      if(pos<0) return value;
+      var parts=value.slice(pos+1).split("&");
+      if(isOldGroup(parts[0])) parts[0]=g.pick;
+      parts=parts.map(function(p){return p.indexOf("proxy=")===0 && isOldGroup(p.slice(6))?"proxy="+g.pick:p;});
+      return value.slice(0,pos+1)+parts.join("&");
+    }
+    if(Array.isArray(value)) return value.map(rewriteDNS);
+    if(value && typeof value==="object") Object.keys(value).forEach(function(k){value[k]=rewriteDNS(value[k]);});
+    return value;
+  }
+  if(config.dns) rewriteDNS(config.dns);
   var rp = {};
   var oldRP = config["rule-providers"] || {};
-  Object.keys(oldRP).forEach(function(k){rp[k]=oldRP[k];});
+  var dnsRefs=Object.create(null);
+  function collectDNS(value){
+    if(typeof value==="string" && value.indexOf("rule-set:")===0)
+      value.slice(9).split(",").forEach(function(k){dnsRefs[k.trim()]=true;});
+    else if(Array.isArray(value)) value.forEach(collectDNS);
+    else if(value && typeof value==="object") Object.keys(value).forEach(function(k){collectDNS(k);collectDNS(value[k]);});
+  }
+  collectDNS(config.dns);
+  Object.keys(oldRP).forEach(function(k){
+    if(dnsRefs[k]){
+      rp[k]=oldRP[k];
+      if(rp[k] && isOldGroup(rp[k].proxy)) rp[k].proxy=g.pick;
+    }
+  });
   var usedPaths=Object.keys(rp).map(function(k){return rp[k] && rp[k].path;});
   var rules=[];
   var base="https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/";
@@ -102,7 +156,7 @@ function main(config) {
   ip("cn",g.china,false);
   // 5. 未匹配流量，默认代理；用户可在漏网之鱼切换。
   rules.push("MATCH,"+g.final);
-  config["proxy-groups"]=groups.concat(oldGroups);
+  config["proxy-groups"]=groups;
   config["rule-providers"]=rp;
   config.rules=rules.filter(function(r,i,a){return a.indexOf(r)===i;});
   config.mode="rule";
