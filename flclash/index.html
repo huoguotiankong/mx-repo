@@ -42,7 +42,7 @@ function yaml(obj,depth=0){
     return pad+key+": "+scalar(v);
   }).join("\n");
 }
-// MX FlClash V2.3.0 | 2026-12-08
+// MX FlClash V2.3.1 | 2026-12-08
 // 通用分流：MetaCubeX/meta-rules-dat + blackmatrix7/ios_rule_script（远程引用）
 // 全覆盖模式：订阅仅提供节点与节点提供器；代理组、流量分流规则由 MX 统一生成。
 // 保留 DNS；只保留 DNS 仍引用的旧 rule-providers。
@@ -198,6 +198,9 @@ function main(config) {
       rules.push((r.type==="exact"?"DOMAIN":"DOMAIN-SUFFIX")+","+r.value.toLowerCase()+","+g[r.policy]);
     }
   });
+  // 指定网站优先使用家宽；无家宽时拒绝连接，不自动改走普通节点或直连。
+  // 域名后缀覆盖主域名及所有子域名；不将共享第三方 CDN 整体改路由。
+  suffixes(g.residential || "REJECT",["javlibrary.com","javlib.com","r86m.com","f101w.com","c99i.com","e100k.com","supjav.com"]);
   // 2. 局域网：内置基础规则 + MetaCubeX。
   suffixes("DIRECT",["localhost","local","lan","home.arpa"]);
   ["0.0.0.0/8","10.0.0.0/8","100.64.0.0/10","127.0.0.0/8","169.254.0.0/16","172.16.0.0/12","192.168.0.0/16","224.0.0.0/4","255.255.255.255/32"].forEach(function(c){rules.push("IP-CIDR,"+c+",DIRECT,no-resolve");});
@@ -264,7 +267,7 @@ function main(config) {
   return config;
 }
 // 生成器读取此版本标识。
-main.version="2.3.0";
+main.version="2.3.1";
 
 const $=id=>document.getElementById(id);let serial=0, current="";
 const offlineMain=main;
