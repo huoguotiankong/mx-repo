@@ -1,4 +1,4 @@
-// MX FlClash V2.2.0 | 2026-12-08
+// MX FlClash V2.3.0 | 2026-12-08
 // 通用分流：MetaCubeX/meta-rules-dat + blackmatrix7/ios_rule_script（远程引用）
 // 全覆盖模式：订阅仅提供节点与节点提供器；代理组、流量分流规则由 MX 统一生成。
 // 保留 DNS；只保留 DNS 仍引用的旧 rule-providers。
@@ -26,7 +26,7 @@ function main(config) {
   }).map(function(p){return p.name;}) : [];
   nodes = nodes.filter(function(n,i,a){return a.indexOf(n)===i;});
   if (!nodes.length && !providers.length) return config;
-  var labels = {pick:"🚀 节点选择",auto:"⚡ 自动测速",ai:"🤖 人工智能",github:"🐙 GitHub",google:"🔍 Google 服务",youtube:"📺 YouTube",media:"🎬 国外流媒体",telegram:"📲 Telegram",social:"🌐 国外社交",microsoft:"🪟 Microsoft",apple:"🍎 Apple 服务",game:"🎮 游戏平台",china:"🇨🇳 国内网站",custom:"🏠 自定义直连",final:"🐟 漏网之鱼"};
+  var labels = {pick:"🚀 节点选择",auto:"⚡ 自动测速",ai:"🤖 人工智能",github:"🐙 GitHub",google:"🔍 Google 服务",youtube:"📺 YouTube",tiktok:"🎵 TikTok",bahamut:"🎞️ 巴哈姆特",bilibili:"📺 哔哩哔哩",netflix:"🍿 Netflix",disney:"🏰 Disney+",spotify:"🎧 Spotify",twitter:"𝕏 X",discord:"💬 Discord",steam:"🕹️ Steam",media:"🎬 国外流媒体",telegram:"📲 Telegram",social:"🌐 国外社交",microsoft:"🪟 Microsoft",apple:"🍎 Apple 服务",game:"🎮 游戏平台",china:"🇨🇳 国内网站",custom:"🏠 自定义直连",final:"🐟 漏网之鱼"};
   // 地区节点按名称自动筛选。短英文代码要求左右不是英文字母，防止误匹配。
   // 家宽仅依据节点名称标识，不代表真实出口 IP 已经过验证。
   var regions=[
@@ -71,10 +71,10 @@ function main(config) {
     }
     groups.push(group);
   });
-  ["ai","github","google","youtube","media","telegram","social","microsoft","apple","game","china","custom","final"].forEach(function(k){
-    var direct=["microsoft","apple","china","custom"].indexOf(k)>=0;
-    var group={name:g[k],type:"select",proxies:(direct?["DIRECT",g.pick,g.auto]:[g.pick,g.auto]).concat(regionNames,nodes,direct?[]:["DIRECT"])};
-    if(providers.length) group.use=providers.slice();
+  // 应用组只引用上层策略组，不包含节点名称或 provider.use。
+  ["ai","github","google","youtube","tiktok","bahamut","bilibili","netflix","disney","spotify","media","telegram","twitter","discord","social","microsoft","apple","steam","game","china","custom","final"].forEach(function(k){
+    var direct=["microsoft","apple","bilibili","china","custom"].indexOf(k)>=0;
+    var group={name:g[k],type:"select",proxies:(direct?["DIRECT",g.pick,g.auto]:[g.pick,g.auto]).concat(regionNames,direct?[]:["DIRECT"])};
     groups.push(group);
   });
   // 移除原组前，处理配置中的旧组引用。
@@ -161,19 +161,39 @@ function main(config) {
   site("private","DIRECT");
   ip("private","DIRECT",true);
   // 3. 具体服务先于宽泛规则；少量常用域名作为首次下载失败时的基础兜底。
+  // AI 专属域名必须先于 Google、Microsoft、GitHub 等宽泛规则。
+  suffixes(g.ai,["chatgpt.com","openai.com","oaistatic.com","oaiusercontent.com","claude.ai","anthropic.com","gemini.google.com","gemini.google","bard.google.com","aistudio.google.com","ai.google.dev","generativelanguage.googleapis.com","alkalimakersuite-pa.clients6.google.com","deepmind.google","githubcopilot.com","copilot.microsoft.com","x.ai","grok.com","perplexity.ai","cursor.com"]);
   site("category-ai-!cn",g.ai);
-  suffixes(g.ai,["chatgpt.com","openai.com","oaistatic.com","oaiusercontent.com","claude.ai","anthropic.com","gemini.google.com","aistudio.google.com","ai.google.dev","generativelanguage.googleapis.com","githubcopilot.com","copilot.microsoft.com","x.ai","grok.com","perplexity.ai","cursor.com"]);
   site("github",g.github);
   suffixes(g.github,["github.com","githubusercontent.com","githubassets.com","github.io","ghcr.io"]);
   site("youtube",g.youtube);
   suffixes(g.youtube,["youtube.com","youtu.be","googlevideo.com","ytimg.com"]);
   site("telegram",g.telegram);
   suffixes(g.telegram,["telegram.org","t.me","telegra.ph"]);
-  ["twitter","facebook","instagram","discord","reddit"].forEach(function(n){site(n,g.social);});
-  ["netflix","disney","spotify","tiktok"].forEach(function(n){site(n,g.media);});
-  site("bilibili",g.china);
+  // 独立应用优先于社交、流媒体、国内网站及游戏大类。
+  site("twitter",g.twitter);
+  suffixes(g.twitter,["x.com","twitter.com","t.co","twimg.com"]);
+  site("discord",g.discord);
+  suffixes(g.discord,["discord.com","discord.gg","discordapp.com","discordapp.net"]);
+  ["facebook","instagram","reddit"].forEach(function(n){site(n,g.social);});
+  site("tiktok",g.tiktok);
+  suffixes(g.tiktok,["tiktok.com","tiktokcdn.com","tiktokv.com","tiktokcdn-us.com","musical.ly"]);
+  site("bahamut",g.bahamut);
+  suffixes(g.bahamut,["gamer.com.tw","bahamut.com.tw"]);
+  site("biliintl",g.bilibili);
+  site("bilibili",g.bilibili);
+  suffixes(g.bilibili,["bilibili.com","bilibili.tv","biliapi.net","biliapi.com","bilivideo.com","bilivideo.cn","hdslb.com","b23.tv"]);
+  site("netflix",g.netflix);
+  suffixes(g.netflix,["netflix.com","nflxvideo.net","nflximg.net","nflxext.com"]);
+  site("disney",g.disney);
+  suffixes(g.disney,["disneyplus.com","disney-plus.net","bamgrid.com"]);
+  site("spotify",g.spotify);
+  suffixes(g.spotify,["spotify.com","scdn.co","spotifycdn.com"]);
   site("category-games@cn",g.china);
+  // Steam 国内下载仍走国内网站；其他 Steam 业务独立分流。
   site("steam@cn",g.china);
+  site("steam",g.steam);
+  suffixes(g.steam,["steampowered.com","steamcommunity.com","steamstatic.com"]);
   site("category-games",g.game);
   site("google",g.google);
   suffixes(g.google,["google.com","googleapis.com","gstatic.com","gmail.com"]);
@@ -187,8 +207,8 @@ function main(config) {
   site("geolocation-!cn",g.final);
   ip("telegram",g.telegram,false);
   ip("google",g.google,false);
-  ip("netflix",g.media,false);
-  ip("twitter",g.social,false);
+  ip("netflix",g.netflix,false);
+  ip("twitter",g.twitter,false);
   ip("facebook",g.social,false);
   ip("cn",g.china,false);
   // 5. 未匹配流量，默认代理；用户可在漏网之鱼切换。
@@ -199,3 +219,5 @@ function main(config) {
   config.mode="rule";
   return config;
 }
+// 生成器读取此版本标识。
+main.version="2.3.0";
