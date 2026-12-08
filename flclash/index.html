@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'"><title>FlClash 多机场聚合配置生成器</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'"><title>FlClash 多机场聚合配置生成器</title>
 <style>
 :root{color-scheme:light dark;--bg:#f2f5f9;--panel:#fff;--text:#14243a;--muted:#5d6d80;--line:#dce4ee;--accent:#1766d5;--soft:#edf4ff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,"Microsoft YaHei",sans-serif}main{max-width:850px;margin:auto;padding:28px 16px 64px}h1{font-size:clamp(23px,5vw,32px);line-height:1.25;margin:9px 0 8px}h2{font-size:17px;margin:0 0 12px}p{margin:8px 0}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--accent)}.muted,small{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}.head,.actions,.fields{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.head{justify-content:space-between}.fields>label{flex:1 1 220px}label{display:block;font-size:13px;font-weight:600}input:not([type=checkbox]),select,textarea{display:block;width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);padding:10px 12px;border-radius:9px;outline-offset:2px}input[type=checkbox]{accent-color:var(--accent)}button{font:inherit;font-weight:600;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}button.primary{background:var(--accent);color:white;border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}.airport{padding:13px 0;border-top:1px solid var(--line)}.airport:first-child{border-top:0}.airport .head{margin-bottom:8px}.urlrow{display:flex;gap:8px;align-items:end}.urlrow label{flex:1;min-width:0}.danger{color:#b44444}.note{background:var(--soft);padding:12px;border-radius:10px;font-size:13px;margin:12px 0}.options{display:grid;gap:10px;margin:12px 0}textarea{min-height:220px;font:12px/1.6 ui-monospace,monospace;resize:vertical}a{color:var(--accent);overflow-wrap:anywhere}#status{min-height:25px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}.count{font-size:12px;color:var(--muted)}footer{margin-top:20px;font-size:12px;color:var(--muted)}@media(prefers-color-scheme:dark){:root{--bg:#101722;--panel:#192331;--text:#e5edf8;--muted:#aab8c9;--line:#344255;--accent:#568ff0;--soft:#22354e}}@media(max-width:520px){.panel{padding:14px}.actions button{flex:1}.fields{display:block}.fields label{margin:8px 0}}
 </style></head><body><main>
-<div class="eyebrow">FLCLASH / MIHOMO · V1.0.0</div><h1>多机场聚合配置生成器</h1><p class="muted">一次配置，多个机场独立更新。统一节点池、地区测速与家宽分组。</p>
-<div class="note">隐私保护：纯本地生成，无服务器、无外部脚本、无网络请求。订阅链接默认遮盖，不写入浏览器存储。生成的 YAML 含真实订阅链接，请勿分享或上传公开仓库。</div>
+<div class="eyebrow">FLCLASH / MIHOMO · V1.1.0</div><h1>多机场聚合配置生成器</h1><p class="muted">一次配置，多个机场独立更新。统一节点池、地区测速与家宽分组。</p>
+<div class="note">隐私保护：配置纯本地生成，无服务器。在线页面只从同仓库加载公共分流脚本，不上传订阅信息。订阅链接默认遮盖，不写入浏览器存储。生成的 YAML 含真实订阅链接，请勿分享或上传公开仓库。</div>
 <section class="panel"><div class="head"><h2>01 / 机场订阅</h2><span id="count" class="count"></span></div><div id="airports"></div><div class="actions"><button id="add" type="button">＋ 添加机场</button><button id="clear" type="button">清空全部</button></div></section>
-<section class="panel"><h2>02 / 配置选项</h2><div class="fields"><label>配置模式<select id="mode"><option value="full">完整分流（内置 V2.2.0）</option><option value="base">基础聚合（搭配远程脚本）</option></select></label><label>节点更新间隔<select id="interval"><option value="3600">1 小时</option><option value="21600">6 小时</option><option value="43200">12 小时</option><option value="86400">24 小时</option></select></label></div><div class="options"><label><input type="checkbox" id="prefix" checked> 添加机场来源前缀（推荐，避免重名）</label><label><input type="checkbox" id="ua" checked> 使用 Mihomo User-Agent 请求订阅</label></div><small>机场订阅默认直连下载。请使用 Clash/Mihomo 兼容订阅。仅支持节点提供器可识别的订阅格式；生成器不联网检测可用性。</small></section>
-<section class="panel"><h2>03 / 生成配置</h2><div class="actions"><button id="generate" class="primary" type="button">生成 YAML</button><button id="download" type="button" disabled>下载 YAML</button><button id="copy" type="button" disabled>复制 YAML</button></div><p id="status" role="status" aria-live="polite"></p><label>配置预览（含敏感链接）<textarea id="output" readonly spellcheck="false" placeholder="生成后显示配置，可直接下载导入 FlClash"></textarea></label></section>
-<section class="panel"><h2>04 / 导入 FlClash</h2><p>① 下载 YAML → FlClash 配置页面导入本地文件 → 选中聚合配置。</p><p>② 完整分流模式无需另加脚本即可使用；基础模式需应用下方远程分流脚本。完整模式也可用新版本远程脚本覆盖更新分流。</p><p>③ 首次加载后检查各机场的节点提供器是否更新成功，再选择地区或家宽节点。</p><p><a rel="noreferrer" target="_blank" href="https://raw.githubusercontent.com/huoguotiankong/mx-repo/main/flclash/MX-FlClash.js">远程分流脚本 · MX-FlClash.js</a></p><small>地区与家宽识别取决于节点名称，动态提供器可能出现空地区分组。配置内的公共规则集由 Mihomo 下载；订阅地址变更后请重新生成 YAML。</small></section><footer>本地工具 · 不收集订阅 · <a rel="noreferrer" href="https://github.com/huoguotiankong/mx-repo/tree/main/flclash">GitHub 源码</a></footer></main>
+<section class="panel"><h2>02 / 配置选项</h2><div class="fields"><label>配置模式<select id="mode"><option value="full">完整分流（正在检查脚本版本）</option><option value="base">基础聚合（搭配远程脚本）</option></select></label><label>节点更新间隔<select id="interval"><option value="3600">1 小时</option><option value="21600">6 小时</option><option value="43200">12 小时</option><option value="86400">24 小时</option></select></label></div><div class="options"><label><input type="checkbox" id="prefix" checked> 添加机场来源前缀（推荐，避免重名）</label><label><input type="checkbox" id="ua" checked> 使用 Mihomo User-Agent 请求订阅</label></div><p id="scriptVersion" class="muted" role="status">正在检查分流脚本…</p><small>机场订阅默认直连下载。请使用 Clash/Mihomo 兼容订阅。仅支持节点提供器可识别的订阅格式；生成器不联网检测可用性。</small></section>
+<section class="panel"><h2>03 / 生成配置</h2><div class="actions"><button id="generate" class="primary" type="button" disabled>生成 YAML</button><button id="download" type="button" disabled>下载 YAML</button><button id="copy" type="button" disabled>复制 YAML</button></div><p id="status" role="status" aria-live="polite"></p><label>配置预览（含敏感链接）<textarea id="output" readonly spellcheck="false" placeholder="生成后显示配置，可直接下载导入 FlClash"></textarea></label></section>
+<section class="panel"><h2>04 / 导入 FlClash</h2><p>① 下载 YAML → FlClash 配置页面导入本地文件 → 选中聚合配置。</p><p>② 完整模式在线加载同仓库最新脚本，生成后无需另加脚本。已经导出的本地 YAML 不会自行更新分流；基础模式可在 FlClash 中更新远程脚本并重新应用。</p><p>③ 首次加载后检查各机场的节点提供器是否更新成功，再选择地区或家宽节点。</p><p><a rel="noreferrer" target="_blank" href="https://raw.githubusercontent.com/huoguotiankong/mx-repo/main/flclash/MX-FlClash.js">远程分流脚本 · MX-FlClash.js</a></p><small>地区与家宽识别取决于节点名称，动态提供器可能出现空地区分组。配置内的公共规则集由 Mihomo 下载；订阅地址变更后请重新生成 YAML。</small></section><footer>本地工具 · 不收集订阅 · <a rel="noreferrer" href="https://github.com/huoguotiankong/mx-repo/tree/main/flclash">GitHub 源码</a></footer></main>
 <script>
 function buildBase(items,settings){
   if(!Array.isArray(items)||!items.length)throw Error("至少添加一个机场");
@@ -28,15 +28,21 @@ function buildBase(items,settings){
   return {mode:"rule","proxy-providers":providers,"proxy-groups":[{name:"🚀 节点选择",type:"select",use:keys}],"rules":["MATCH,🚀 节点选择"]};
 }
 function yaml(obj,depth=0){
-  const pad="  ".repeat(depth), q=v=>typeof v==="string"?JSON.stringify(v):String(v);
-  if(Array.isArray(obj))return obj.length?obj.map(v=>pad+"- "+q(v)).join("\n"):pad+"[]";
+  const pad="  ".repeat(depth);
+  const scalar=v=>v===null?"null":typeof v==="string"?JSON.stringify(v):String(v);
+  const collection=v=>v!==null&&typeof v==="object";
+  const empty=v=>Array.isArray(v)?"[]":"{}";
+  if(Array.isArray(obj)){
+    if(!obj.length)return pad+"[]";
+    return obj.map(v=>collection(v)?(Object.keys(v).length?pad+"-\n"+yaml(v,depth+1):pad+"- "+empty(v)):pad+"- "+scalar(v)).join("\n");
+  }
   return Object.entries(obj).map(([k,v])=>{
     const key=JSON.stringify(k);
-    if(v!==null&&typeof v==="object")return Object.keys(v).length?pad+key+":\n"+yaml(v,depth+1):pad+key+": "+(Array.isArray(v)?"[]":"{}");
-    return pad+key+": "+q(v);
+    if(collection(v))return Object.keys(v).length?pad+key+":\n"+yaml(v,depth+1):pad+key+": "+empty(v);
+    return pad+key+": "+scalar(v);
   }).join("\n");
 }
-// MX FlClash V2.2.0 | 2026-12-08
+// MX FlClash V2.3.0 | 2026-12-08
 // 通用分流：MetaCubeX/meta-rules-dat + blackmatrix7/ios_rule_script（远程引用）
 // 全覆盖模式：订阅仅提供节点与节点提供器；代理组、流量分流规则由 MX 统一生成。
 // 保留 DNS；只保留 DNS 仍引用的旧 rule-providers。
@@ -64,7 +70,7 @@ function main(config) {
   }).map(function(p){return p.name;}) : [];
   nodes = nodes.filter(function(n,i,a){return a.indexOf(n)===i;});
   if (!nodes.length && !providers.length) return config;
-  var labels = {pick:"🚀 节点选择",auto:"⚡ 自动测速",ai:"🤖 人工智能",github:"🐙 GitHub",google:"🔍 Google 服务",youtube:"📺 YouTube",media:"🎬 国外流媒体",telegram:"📲 Telegram",social:"🌐 国外社交",microsoft:"🪟 Microsoft",apple:"🍎 Apple 服务",game:"🎮 游戏平台",china:"🇨🇳 国内网站",custom:"🏠 自定义直连",final:"🐟 漏网之鱼"};
+  var labels = {pick:"🚀 节点选择",auto:"⚡ 自动测速",ai:"🤖 人工智能",github:"🐙 GitHub",google:"🔍 Google 服务",youtube:"📺 YouTube",tiktok:"🎵 TikTok",bahamut:"🎞️ 巴哈姆特",bilibili:"📺 哔哩哔哩",netflix:"🍿 Netflix",disney:"🏰 Disney+",spotify:"🎧 Spotify",twitter:"𝕏 X",discord:"💬 Discord",steam:"🕹️ Steam",media:"🎬 国外流媒体",telegram:"📲 Telegram",social:"🌐 国外社交",microsoft:"🪟 Microsoft",apple:"🍎 Apple 服务",game:"🎮 游戏平台",china:"🇨🇳 国内网站",custom:"🏠 自定义直连",final:"🐟 漏网之鱼"};
   // 地区节点按名称自动筛选。短英文代码要求左右不是英文字母，防止误匹配。
   // 家宽仅依据节点名称标识，不代表真实出口 IP 已经过验证。
   var regions=[
@@ -109,10 +115,10 @@ function main(config) {
     }
     groups.push(group);
   });
-  ["ai","github","google","youtube","media","telegram","social","microsoft","apple","game","china","custom","final"].forEach(function(k){
-    var direct=["microsoft","apple","china","custom"].indexOf(k)>=0;
-    var group={name:g[k],type:"select",proxies:(direct?["DIRECT",g.pick,g.auto]:[g.pick,g.auto]).concat(regionNames,nodes,direct?[]:["DIRECT"])};
-    if(providers.length) group.use=providers.slice();
+  // 应用组只引用上层策略组，不包含节点名称或 provider.use。
+  ["ai","github","google","youtube","tiktok","bahamut","bilibili","netflix","disney","spotify","media","telegram","twitter","discord","social","microsoft","apple","steam","game","china","custom","final"].forEach(function(k){
+    var direct=["microsoft","apple","bilibili","china","custom"].indexOf(k)>=0;
+    var group={name:g[k],type:"select",proxies:(direct?["DIRECT",g.pick,g.auto]:[g.pick,g.auto]).concat(regionNames,direct?[]:["DIRECT"])};
     groups.push(group);
   });
   // 移除原组前，处理配置中的旧组引用。
@@ -199,19 +205,39 @@ function main(config) {
   site("private","DIRECT");
   ip("private","DIRECT",true);
   // 3. 具体服务先于宽泛规则；少量常用域名作为首次下载失败时的基础兜底。
+  // AI 专属域名必须先于 Google、Microsoft、GitHub 等宽泛规则。
+  suffixes(g.ai,["chatgpt.com","openai.com","oaistatic.com","oaiusercontent.com","claude.ai","anthropic.com","gemini.google.com","gemini.google","bard.google.com","aistudio.google.com","ai.google.dev","generativelanguage.googleapis.com","alkalimakersuite-pa.clients6.google.com","deepmind.google","githubcopilot.com","copilot.microsoft.com","x.ai","grok.com","perplexity.ai","cursor.com"]);
   site("category-ai-!cn",g.ai);
-  suffixes(g.ai,["chatgpt.com","openai.com","oaistatic.com","oaiusercontent.com","claude.ai","anthropic.com","gemini.google.com","aistudio.google.com","ai.google.dev","generativelanguage.googleapis.com","githubcopilot.com","copilot.microsoft.com","x.ai","grok.com","perplexity.ai","cursor.com"]);
   site("github",g.github);
   suffixes(g.github,["github.com","githubusercontent.com","githubassets.com","github.io","ghcr.io"]);
   site("youtube",g.youtube);
   suffixes(g.youtube,["youtube.com","youtu.be","googlevideo.com","ytimg.com"]);
   site("telegram",g.telegram);
   suffixes(g.telegram,["telegram.org","t.me","telegra.ph"]);
-  ["twitter","facebook","instagram","discord","reddit"].forEach(function(n){site(n,g.social);});
-  ["netflix","disney","spotify","tiktok"].forEach(function(n){site(n,g.media);});
-  site("bilibili",g.china);
+  // 独立应用优先于社交、流媒体、国内网站及游戏大类。
+  site("twitter",g.twitter);
+  suffixes(g.twitter,["x.com","twitter.com","t.co","twimg.com"]);
+  site("discord",g.discord);
+  suffixes(g.discord,["discord.com","discord.gg","discordapp.com","discordapp.net"]);
+  ["facebook","instagram","reddit"].forEach(function(n){site(n,g.social);});
+  site("tiktok",g.tiktok);
+  suffixes(g.tiktok,["tiktok.com","tiktokcdn.com","tiktokv.com","tiktokcdn-us.com","musical.ly"]);
+  site("bahamut",g.bahamut);
+  suffixes(g.bahamut,["gamer.com.tw","bahamut.com.tw"]);
+  site("biliintl",g.bilibili);
+  site("bilibili",g.bilibili);
+  suffixes(g.bilibili,["bilibili.com","bilibili.tv","biliapi.net","biliapi.com","bilivideo.com","bilivideo.cn","hdslb.com","b23.tv"]);
+  site("netflix",g.netflix);
+  suffixes(g.netflix,["netflix.com","nflxvideo.net","nflximg.net","nflxext.com"]);
+  site("disney",g.disney);
+  suffixes(g.disney,["disneyplus.com","disney-plus.net","bamgrid.com"]);
+  site("spotify",g.spotify);
+  suffixes(g.spotify,["spotify.com","scdn.co","spotifycdn.com"]);
   site("category-games@cn",g.china);
+  // Steam 国内下载仍走国内网站；其他 Steam 业务独立分流。
   site("steam@cn",g.china);
+  site("steam",g.steam);
+  suffixes(g.steam,["steampowered.com","steamcommunity.com","steamstatic.com"]);
   site("category-games",g.game);
   site("google",g.google);
   suffixes(g.google,["google.com","googleapis.com","gstatic.com","gmail.com"]);
@@ -225,8 +251,8 @@ function main(config) {
   site("geolocation-!cn",g.final);
   ip("telegram",g.telegram,false);
   ip("google",g.google,false);
-  ip("netflix",g.media,false);
-  ip("twitter",g.social,false);
+  ip("netflix",g.netflix,false);
+  ip("twitter",g.twitter,false);
   ip("facebook",g.social,false);
   ip("cn",g.china,false);
   // 5. 未匹配流量，默认代理；用户可在漏网之鱼切换。
@@ -237,8 +263,28 @@ function main(config) {
   config.mode="rule";
   return config;
 }
+// 生成器读取此版本标识。
+main.version="2.3.0";
 
 const $=id=>document.getElementById(id);let serial=0, current="";
+const offlineMain=main;
+let selectedMain=offlineMain;
+function setScriptStatus(online){
+  const v=selectedMain.version||"未知版本";
+  $("mode").options[0].textContent="完整分流（V"+v+"）";
+  $("scriptVersion").textContent=(online?"已加载同仓库最新公共脚本 V":"使用内置离线备用脚本 V")+v+(online?"":"；在线更新失败时可刷新重试。");
+  $("generate").disabled=false;
+}
+function loadCurrentScript(){
+  if(location.protocol==="file:"){setScriptStatus(false);return;}
+  const script=document.createElement("script");
+  let settled=false;
+  const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);if(ok&&typeof main==="function"&&main!==offlineMain){selectedMain=main;setScriptStatus(true);}else{selectedMain=offlineMain;setScriptStatus(false);}};
+  const timer=setTimeout(()=>{script.remove();finish(false)},8000);
+  script.onload=()=>finish(true);script.onerror=()=>finish(false);
+  script.src="./MX-FlClash.js?v="+Date.now();
+  document.head.append(script);
+}
 function invalidate(){current="";$("output").value="";$("download").disabled=true;$("copy").disabled=true;$("status").textContent="";}
 function count(){ $("count").textContent=$("airports").children.length+" 个机场"; }
 function addAirport(){
@@ -254,11 +300,11 @@ $("add").onclick=addAirport;$("clear").onclick=()=>{if(!confirm("清空所有机
 $("generate").onclick=()=>{invalidate();try{
  const items=Array.from($("airports").children).map(e=>({name:e.querySelector(".name").value,url:e.querySelector(".url").value}));
  const settings={interval:Number($("interval").value),prefix:$("prefix").checked,ua:$("ua").checked};
- const base=buildBase(items,settings);const result=$("mode").value==="full"?main(base):base;
- current="# FlClash 多机场聚合配置 · 私密文件，请勿公开分享\n"+yaml(result)+"\n";
+ const base=buildBase(items,settings);const result=$("mode").value==="full"?selectedMain(base):base;
+ current="# FlClash 多机场聚合配置 · 私密文件，请勿公开分享\n# 分流脚本: "+($("mode").value==="full"?"V"+(selectedMain.version||"未知"):"基础模式")+"\n"+yaml(result)+"\n";
  $("output").value=current;$("download").disabled=false;$("copy").disabled=false;$("status").textContent="已生成 "+items.length+" 个机场、"+result["proxy-groups"].length+" 个策略组。";
  }catch(e){$("status").textContent=e.message;}};
 $("download").onclick=()=>{if(!current)return;const u=URL.createObjectURL(new Blob([current],{type:"application/yaml;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download="FlClash-多机场聚合.yaml";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);};
 $("copy").onclick=async()=>{if(!current)return;try{await navigator.clipboard.writeText(current);$("status").textContent="已复制配置，请注意剪贴板隐私。"}catch(e){$("output").focus();$("output").select();$("status").textContent="浏览器限制自动复制，请手动复制已选中的配置。"}};
-addAirport();addAirport();
+addAirport();addAirport();loadCurrentScript();
 </script></body></html>
