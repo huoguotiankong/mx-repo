@@ -275,15 +275,15 @@
     "versionName": "1.6.3"
   },
   "eu.kanade.tachiyomi.extension.zh.picacomic": {
-    "androidVersionCode": 212013,
-    "apk": "tachiyomi-zh.picacomic-v1.6.13.apk",
-    "apkSha256": "859a195f35eab990fc31f8a61d912938d811ed4cc55dc4b9961ab66f5114e293",
-    "jar": "tachiyomi-zh.picacomic-v1.6.13.jar",
-    "jarSha256": "680df16aee89c970c7d80de98aa5f1eb30fcf5c30bb18d03cffd1687b911e13c",
+    "androidVersionCode": 106014,
+    "apk": "tachiyomi-zh.picacomic-v1.6.14.apk",
+    "apkSha256": "c4ca3d7a665b3a3b7d83ca27bcee155c25c0075b91330c67b7e4ff7b2e19a59d",
+    "jar": "tachiyomi-zh.picacomic-v1.6.14.jar",
+    "jarSha256": "3e14ed3afa8af65728b051c3ba35d4f88aefd97cfbc72fba8b9416bcbb74aa69",
     "module": "zh.picacomic",
-    "sourceHash": "2d787ad9048667f29a4092b51b5c31dc03715ea3e2387e0e12dea8ae7ad11090",
-    "versionCode": 106013,
-    "versionName": "1.6.13"
+    "sourceHash": "2988d480d7005028ec8a6145ff332922bfb8e616e73c7b4802fef80eef9ba44c",
+    "versionCode": 106014,
+    "versionName": "1.6.14"
   },
   "eu.kanade.tachiyomi.extension.zh.qimanwu": {
     "androidVersionCode": 212001,
