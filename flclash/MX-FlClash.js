@@ -1,4 +1,4 @@
-// MX FlClash V2.4.0 | 2026-12-09
+// MX FlClash V2.5.0 | 2026-12-27
 // 通用分流：MetaCubeX/meta-rules-dat + blackmatrix7/ios_rule_script（远程引用）
 // 全覆盖模式：订阅仅提供节点与节点提供器；代理组、流量分流规则由 MX 统一生成。
 // 保留 DNS；只保留 DNS 仍引用的旧 rule-providers。
@@ -26,7 +26,7 @@ function main(config) {
   }).map(function(p){return p.name;}) : [];
   nodes = nodes.filter(function(n,i,a){return a.indexOf(n)===i;});
   if (!nodes.length && !providers.length) return config;
-  var labels = {pick:"🚀 节点选择",auto:"⚡ 自动测速",ai:"🤖 人工智能",meta:"♾️ Meta",github:"🐙 GitHub",google:"🔍 Google 服务",youtube:"📺 YouTube",tiktok:"🎵 TikTok",bahamut:"🎞️ 巴哈姆特",bilibili:"📺 哔哩哔哩",netflix:"🍿 Netflix",disney:"🏰 Disney+",spotify:"🎧 Spotify",twitter:"𝕏 X",discord:"💬 Discord",steam:"🕹️ Steam",media:"🎬 国外流媒体",telegram:"📲 Telegram",social:"🌐 国外社交",microsoft:"🪟 Microsoft",apple:"🍎 Apple 服务",game:"🎮 游戏平台",china:"🇨🇳 国内网站",custom:"🏠 自定义直连",final:"🐟 漏网之鱼"};
+  var labels = {pick:"🚀 节点选择",auto:"⚡ 自动测速",ai:"🤖 人工智能",meta:"♾️ Meta",pikpak:"☁️ PikPak",github:"🐙 GitHub",google:"🔍 Google 服务",youtube:"📺 YouTube",tiktok:"🎵 TikTok",bahamut:"🎞️ 巴哈姆特",bilibili:"📺 哔哩哔哩",netflix:"🍿 Netflix",disney:"🏰 Disney+",spotify:"🎧 Spotify",twitter:"𝕏 X",discord:"💬 Discord",steam:"🕹️ Steam",media:"🎬 国外流媒体",telegram:"📲 Telegram",social:"🌐 国外社交",microsoft:"🪟 Microsoft",apple:"🍎 Apple 服务",game:"🎮 游戏平台",china:"🇨🇳 国内网站",custom:"🏠 自定义直连",final:"🐟 漏网之鱼"};
   // 地区节点按名称自动筛选。短英文代码要求左右不是英文字母，防止误匹配。
   // 家宽仅依据节点名称标识，不代表真实出口 IP 已经过验证。
   var regions=[
@@ -72,7 +72,7 @@ function main(config) {
     groups.push(group);
   });
   // 应用组只引用上层策略组，不包含节点名称或 provider.use。
-  ["ai","meta","github","google","youtube","tiktok","bahamut","bilibili","netflix","disney","spotify","media","telegram","twitter","discord","social","microsoft","apple","steam","game","china","custom","final"].forEach(function(k){
+  ["ai","meta","pikpak","github","google","youtube","tiktok","bahamut","bilibili","netflix","disney","spotify","media","telegram","twitter","discord","social","microsoft","apple","steam","game","china","custom","final"].forEach(function(k){
     var direct=["microsoft","apple","bilibili","china","custom"].indexOf(k)>=0;
     var group={name:g[k],type:"select",proxies:(direct?["DIRECT",g.pick,g.auto]:[g.pick,g.auto]).concat(regionNames,direct?[]:["DIRECT"])};
     groups.push(group);
@@ -164,6 +164,9 @@ function main(config) {
   site("private","DIRECT");
   ip("private","DIRECT",true);
   // 3. 具体服务先于宽泛规则；少量常用域名作为首次下载失败时的基础兜底。
+  // PikPak 专用域名优先，远程规则未加载时仍可匹配。
+  suffixes(g.pikpak,["mypikpak.com","mypikpak.net","pickpackapp.com","pikpak.io","pikpak.me","pikpakdrive.com"]);
+  site("pikpak",g.pikpak);
   // Meta 独立分流：Muse、Meta AI、Facebook、Instagram、Threads、WhatsApp、Messenger、Quest。
   // 先于人工智能、国外社交及其他大类；明确域名在远程规则未下载时也可匹配。
   suffixes(g.meta,["muse.ai","meta.ai","meta.com","metacdn.com","facebook.com","facebook.net","fb.com","fb.me","fbcdn.net","fbsbx.com","fb.watch","messenger.com","m.me","instagram.com","cdninstagram.com","ig.me","threads.net","threads.com","whatsapp.com","whatsapp.net","wa.me","oculus.com","oculuscdn.com","metaquest.com","workplace.com"]);
@@ -229,4 +232,4 @@ function main(config) {
   return config;
 }
 // 生成器读取此版本标识。
-main.version="2.4.0";
+main.version="2.5.0";
