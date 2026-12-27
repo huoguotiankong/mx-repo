@@ -44,7 +44,7 @@
         "resources": {
           "apkUrl": "https://cdn.jsdelivr.net/gh/huoguotiankong/mx-repo@repo/tachiyomi-zh.bilibilimanga-v1.6.25.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/huoguotiankong/mx-repo@repo/icon/eu.kanade.tachiyomi.extension.zh.bilibilimanga-v106025.png",
-          "jarUrl": "https://cdn.jsdelivr.net/gh/huoguotiankong/mx-repo@repo/tachiyomi-zh.bilibilimanga-v1.6.25.jar"
+          "jarUrl": "https://raw.githubusercontent.com/huoguotiankong/mx-repo/repo/tachiyomi-zh.bilibilimanga-v1.6.25.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "106025",
@@ -266,7 +266,7 @@
         "resources": {
           "apkUrl": "https://cdn.jsdelivr.net/gh/huoguotiankong/mx-repo@repo/tachiyomi-zh.kuaikanmanhua-v1.6.31.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/huoguotiankong/mx-repo@repo/icon/eu.kanade.tachiyomi.extension.zh.kuaikanmanhua-v106031.png",
-          "jarUrl": "https://cdn.jsdelivr.net/gh/huoguotiankong/mx-repo@repo/tachiyomi-zh.kuaikanmanhua-v1.6.31.jar"
+          "jarUrl": "https://raw.githubusercontent.com/huoguotiankong/mx-repo/repo/tachiyomi-zh.kuaikanmanhua-v1.6.31.jar"
         },
         "extensionLib": "1.6",
         "versionCode": "106031",
@@ -700,7 +700,7 @@
         "resources": {
           "apkUrl": "https://cdn.jsdelivr.net/gh/huoguotiankong/mx-repo@repo/tachiyomi-zh.tencentcomics-v1.4.32.apk",
           "iconUrl": "https://cdn.jsdelivr.net/gh/huoguotiankong/mx-repo@repo/icon/eu.kanade.tachiyomi.extension.zh.tencentcomics-v104032.png",
-          "jarUrl": "https://cdn.jsdelivr.net/gh/huoguotiankong/mx-repo@repo/tachiyomi-zh.tencentcomics-v1.4.32.jar"
+          "jarUrl": "https://raw.githubusercontent.com/huoguotiankong/mx-repo/repo/tachiyomi-zh.tencentcomics-v1.4.32.jar"
         },
         "extensionLib": "1.4",
         "versionCode": "104032",
