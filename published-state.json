@@ -397,13 +397,13 @@
   },
   "eu.kanade.tachiyomi.extension.zh.copymangaplus": {
     "module": "zh.copymangaplus",
-    "versionName": "1.6.7",
-    "versionCode": 106007,
-    "androidVersionCode": 106007,
-    "sourceHash": "7057d39178f3c52199474e20c17462cf25292a2165b785cf839185e5f80431fe",
-    "apk": "tachiyomi-zh.copymangaplus-v1.6.7.apk",
-    "jar": "tachiyomi-zh.copymangaplus-v1.6.7.jar",
-    "apkSha256": "42cbd5d53c846c9087029059aaef7a802dec5711d3900a796a314f576b22ec33",
-    "jarSha256": "57feb1da3057b4fa0158c286325373088550e4c28858ab778d70b02cd712cfef"
+    "versionName": "1.6.8",
+    "versionCode": 106008,
+    "androidVersionCode": 106008,
+    "sourceHash": "faccaf322453d83c5572be3b80cabb60c3d10c25ca02a9de72d4a44248790a88",
+    "apk": "tachiyomi-zh.copymangaplus-v1.6.8.apk",
+    "jar": "tachiyomi-zh.copymangaplus-v1.6.8.jar",
+    "apkSha256": "1f0e3d0e884b2db86dba197db81eb13cf44e1363bf9d0f7eeef315805bf0b0ec",
+    "jarSha256": "19ff0b3b7c53a0a292ea6e0d78b728308ba0f60749455089e13ad6802aa15f3d"
   }
 }

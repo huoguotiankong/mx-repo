@@ -63,13 +63,13 @@
         "name": "CopyManga Plus",
         "packageName": "eu.kanade.tachiyomi.extension.zh.copymangaplus",
         "resources": {
-          "apkUrl": "https://cdn.jsdelivr.net/gh/huoguotiankong/mx-repo@repo/tachiyomi-zh.copymangaplus-v1.6.7.apk",
-          "iconUrl": "https://cdn.jsdelivr.net/gh/huoguotiankong/mx-repo@repo/icon/eu.kanade.tachiyomi.extension.zh.copymangaplus-v106007.png",
-          "jarUrl": "https://raw.githubusercontent.com/huoguotiankong/mx-repo/repo/tachiyomi-zh.copymangaplus-v1.6.7.jar"
+          "apkUrl": "https://cdn.jsdelivr.net/gh/huoguotiankong/mx-repo@repo/tachiyomi-zh.copymangaplus-v1.6.8.apk",
+          "iconUrl": "https://cdn.jsdelivr.net/gh/huoguotiankong/mx-repo@repo/icon/eu.kanade.tachiyomi.extension.zh.copymangaplus-v106008.png",
+          "jarUrl": "https://raw.githubusercontent.com/huoguotiankong/mx-repo/repo/tachiyomi-zh.copymangaplus-v1.6.8.jar"
         },
         "extensionLib": "1.6",
-        "versionCode": "106007",
-        "versionName": "1.6.7",
+        "versionCode": "106008",
+        "versionName": "1.6.8",
         "contentWarning": "CONTENT_WARNING_NSFW",
         "sources": [
           {
