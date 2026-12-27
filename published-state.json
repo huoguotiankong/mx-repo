@@ -394,5 +394,16 @@
     "jar": "tachiyomi-zh.jmcomicplus-v1.6.10.jar",
     "apkSha256": "eda8f9da14a746ae61f8c89b0904e8e6a571ae35b11a56d093c745339eda6d5a",
     "jarSha256": "4bb91ba19dba9fa7bb1598d131a1adad48d1dfee14b9e88f44485481fad99f5c"
+  },
+  "eu.kanade.tachiyomi.extension.zh.copymangaplus": {
+    "module": "zh.copymangaplus",
+    "versionName": "1.6.7",
+    "versionCode": 106007,
+    "androidVersionCode": 106007,
+    "sourceHash": "7057d39178f3c52199474e20c17462cf25292a2165b785cf839185e5f80431fe",
+    "apk": "tachiyomi-zh.copymangaplus-v1.6.7.apk",
+    "jar": "tachiyomi-zh.copymangaplus-v1.6.7.jar",
+    "apkSha256": "42cbd5d53c846c9087029059aaef7a802dec5711d3900a796a314f576b22ec33",
+    "jarSha256": "57feb1da3057b4fa0158c286325373088550e4c28858ab778d70b02cd712cfef"
   }
 }
