@@ -383,5 +383,16 @@
     "sourceHash": "373806d2c9d73547df836eb1139d1e42c5804c85b598369d34dbde78ef536128",
     "versionCode": 106002,
     "versionName": "1.6.2"
+  },
+  "eu.kanade.tachiyomi.extension.zh.jmcomicplus": {
+    "module": "zh.jmcomicplus",
+    "versionName": "1.6.10",
+    "versionCode": 106010,
+    "androidVersionCode": 106010,
+    "sourceHash": "4d2ab18668d5012ed4ccb1ef60022766261f95eb28074b3ea282e2039bddae13",
+    "apk": "tachiyomi-zh.jmcomicplus-v1.6.10.apk",
+    "jar": "tachiyomi-zh.jmcomicplus-v1.6.10.jar",
+    "apkSha256": "eda8f9da14a746ae61f8c89b0904e8e6a571ae35b11a56d093c745339eda6d5a",
+    "jarSha256": "4bb91ba19dba9fa7bb1598d131a1adad48d1dfee14b9e88f44485481fad99f5c"
   }
 }

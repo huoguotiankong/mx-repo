@@ -240,6 +240,27 @@
         ]
       },
       {
+        "name": "JMComic Plus",
+        "packageName": "eu.kanade.tachiyomi.extension.zh.jmcomicplus",
+        "resources": {
+          "apkUrl": "https://cdn.jsdelivr.net/gh/huoguotiankong/mx-repo@repo/tachiyomi-zh.jmcomicplus-v1.6.10.apk",
+          "iconUrl": "https://cdn.jsdelivr.net/gh/huoguotiankong/mx-repo@repo/icon/eu.kanade.tachiyomi.extension.zh.jmcomicplus-v106010.png",
+          "jarUrl": "https://raw.githubusercontent.com/huoguotiankong/mx-repo/repo/tachiyomi-zh.jmcomicplus-v1.6.10.jar"
+        },
+        "extensionLib": "1.6",
+        "versionCode": "106010",
+        "versionName": "1.6.10",
+        "contentWarning": "CONTENT_WARNING_NSFW",
+        "sources": [
+          {
+            "id": "5337195273790213207",
+            "name": "\u7981\u6f2b\u5929\u5802 Plus",
+            "language": "zh",
+            "homeUrl": "https://18comic.vip"
+          }
+        ]
+      },
+      {
         "name": "KManhua",
         "packageName": "eu.kanade.tachiyomi.extension.zh.kmanhua",
         "resources": {
