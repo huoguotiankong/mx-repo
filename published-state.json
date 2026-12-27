@@ -11,15 +11,15 @@
     "versionName": "1.6.4"
   },
   "eu.kanade.tachiyomi.extension.zh.bilibilimanga": {
-    "androidVersionCode": 106025,
-    "apk": "tachiyomi-zh.bilibilimanga-v1.6.25.apk",
-    "apkSha256": "e5f29d4a1dd2182aa8ad9df64924f32dc578e15cc9986611366ef2c397a03978",
-    "jar": "tachiyomi-zh.bilibilimanga-v1.6.25.jar",
-    "jarSha256": "3f2b56ceb51cd6e13c4deb42dd7373eab111af0dc91dbb22c8bf354aecdddb49",
+    "androidVersionCode": 106026,
+    "apk": "tachiyomi-zh.bilibilimanga-v1.6.26.apk",
+    "apkSha256": "f38e8813401da32beea3440e90ebcb7bea0c5e6443db7104145cc943d86c52cd",
+    "jar": "tachiyomi-zh.bilibilimanga-v1.6.26.jar",
+    "jarSha256": "262b6f7aac265a969b38c9ec61873c73f0a1e3d040734c34fcf8cd9edbc0c112",
     "module": "zh.bilibilimanga",
-    "sourceHash": "76ea593f9cb87825dd3432c7c452742e237346a306c9c2a2dd1cb684995febe2",
-    "versionCode": 106025,
-    "versionName": "1.6.25"
+    "sourceHash": "a6196e349cfddae5f6c934bb3af92cc93b273f52f706853a3cf179fddf5be226",
+    "versionCode": 106026,
+    "versionName": "1.6.26"
   },
   "eu.kanade.tachiyomi.extension.zh.cyppt": {
     "androidVersionCode": 212001,
@@ -110,15 +110,15 @@
     "versionName": "1.6.2"
   },
   "eu.kanade.tachiyomi.extension.zh.kuaikanmanhua": {
-    "androidVersionCode": 106031,
-    "apk": "tachiyomi-zh.kuaikanmanhua-v1.6.31.apk",
-    "apkSha256": "7c01701df1b9ff3512acd6a330331283e464e8658e8079f5721a53f7786633e4",
-    "jar": "tachiyomi-zh.kuaikanmanhua-v1.6.31.jar",
-    "jarSha256": "0ad1063f474ab26876a9982321b362ba9d32486dc91f3849543e149c39f6cb5a",
+    "androidVersionCode": 106032,
+    "apk": "tachiyomi-zh.kuaikanmanhua-v1.6.32.apk",
+    "apkSha256": "57f78c963a131e95318245e843c3d68e219711327152abdeaffa941f1a960946",
+    "jar": "tachiyomi-zh.kuaikanmanhua-v1.6.32.jar",
+    "jarSha256": "371fa48d8bb45bb85103e9ce79a3e695f49008c3f617c33eac59438b1602e4a0",
     "module": "zh.kuaikanmanhua",
-    "sourceHash": "966b2838562c6d8c6e9f3a25fd1a276ca9945d69feec999151d688e3ea20d969",
-    "versionCode": 106031,
-    "versionName": "1.6.31"
+    "sourceHash": "84bbbd49456ca0a72069d0a7168645a2078b1beaf604538afb1714a0f0ae4109",
+    "versionCode": 106032,
+    "versionName": "1.6.32"
   },
   "eu.kanade.tachiyomi.extension.zh.manhua100": {
     "androidVersionCode": 212001,
@@ -308,15 +308,15 @@
     "versionName": "1.6.2"
   },
   "eu.kanade.tachiyomi.extension.zh.tencentcomics": {
-    "androidVersionCode": 104032,
-    "apk": "tachiyomi-zh.tencentcomics-v1.4.32.apk",
-    "apkSha256": "ff7f8998350ed76eb5c352967d5567ac6f6c1095e14a8a01083ddc3c9081d194",
-    "jar": "tachiyomi-zh.tencentcomics-v1.4.32.jar",
-    "jarSha256": "115baef42d5dcbd5e0fa008988253458c0a7a80f4869c52497e9ee998b220e86",
+    "androidVersionCode": 104033,
+    "apk": "tachiyomi-zh.tencentcomics-v1.4.33.apk",
+    "apkSha256": "9816ebb075ab562fea87a47779f05486ebe3585deae89b46864ca6912a2b7b20",
+    "jar": "tachiyomi-zh.tencentcomics-v1.4.33.jar",
+    "jarSha256": "d67240cec70dcf8aef951f5b32a362f1390a35c1a874916a3ead10002716ddc2",
     "module": "zh.tencentcomics",
-    "sourceHash": "01abe4ef1c90432faad134b29e6c0e54b546c04805e1ce8a411cdd851953c5fc",
-    "versionCode": 104032,
-    "versionName": "1.4.32"
+    "sourceHash": "a944e1509d330cd5ef642814bbb37c7b5692103260f8b884d9aa420922fbde79",
+    "versionCode": 104033,
+    "versionName": "1.4.33"
   },
   "eu.kanade.tachiyomi.extension.zh.tsxzt": {
     "androidVersionCode": 212001,
